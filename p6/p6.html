@@ -1,0 +1,332 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html>
+    
+  <head>
+    <title>CS536 - Spring 2024, University of Wisconsin</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+	<meta name="description" content="CS536 - Spring 2024">
+    <meta name="keywords" content="CS536,Hasti">
+<style>
+body { font-family: Helvetica, Arial, sans-serif; background-color: white; font-size: 11pt }
+.hw { color: blue }
+.hw a { color: red }
+table   { font-size: 11pt }
+.indent1 { padding-left: 25px; }
+.indent2 { padding-left: 50px; }
+.smaller { font-size: small }
+</style>
+                    
+</head>
+<body>      
+
+<h1>Programming Assignment 6 (P6)<br>
+     <div class="indent1"><div class="smaller">CS536-S24 Intro to PLs and Compilers</div></div>
+</h1>
+<p>
+In this page:
+	<a href="#Deadline">Due date</a> |
+    <a href="#Overview">Overview</a> |
+    <a href="#Specifications">Specifications</a> |
+    <a href="#Handin">Handing in</a> |
+    <a href="#Grading">Grading criteria</a>
+</p>
+
+<h2 id="Deadline">Due Friday, May 3 at 11:59 pm</h2>
+<p>
+<b>Late policy for P6:</b> 
+Programming Assignment 6 will be accepted up to 48 hours after its due date. 
+There will be no penalty assessed for work submitted within 48 hours of the due date. 
+</p> 
+
+<hr>
+
+<h2 id="Overview">Overview</h2>
+<p>
+For this assignment you will write a code generator that generates
+MIPS assembly code (suitable as input to the Spim interpreter) for
+base programs represented as abstract-syntax trees.
+</p>
+
+
+<h2 id="Specifications">Specifications</h2>
+<ul>
+  <li><a href="#generalInfo">General information</a></li>
+  <li><a href="#starting">Getting started</a></li>
+  <li><a href="#spim">Spim</a></li>
+  <li><a href="#codeChanges">Changes to old code</a></li>
+  <li><a href="#codeGeneration">Code generation</a></li>
+  <li><a href="#baseSemantics">Non-obvious semantic issues</a></li>
+  <li><a href="#suggestions">Suggestions for how to work on this assignment</a></li>
+</ul>
+
+<h3 id="generalInfo">General information</h3>
+<p>
+Similar to the fourth and fifth assignments, the code generator
+will be implemented by writing <code>codeGen</code> member functions for
+the various kinds of AST nodes.
+<em>See the on-line <a href="https://pages.cs.wisc.edu/~hasti/cs536/readings/codegen.html">Code Generation notes</a> 
+(as well as lecture notes from 
+<a href="https://pages.cs.wisc.edu/~hasti/cs536/overheads/lec11.2a.pdf">4/10</a>, 
+<a href="https://pages.cs.wisc.edu/~hasti/cs536/overheads/lec12.1a.pdf">4/15</a>, and
+<a href="https://pages.cs.wisc.edu/~hasti/cs536/overheads/lec12.2a.pdf">4/17</a>
+) for lots of useful details.</em>
+</p>
+<p>
+Note that you are <em><strong>not</strong></em> required to implement code generation for 
+<code>tuple</code>s or anything <code>tuple</code>-related (like colon-accesses).
+</p>
+
+<h3 id="starting">Getting started</h3>
+<p>You can start by downloading <a href="./files/p6-init.zip">p6-init.zip</a>.
+	After unzipping it, you will see all the files required for the project
+	<strong><em>except</em></strong> the final version of <code>ast.java</code>.
+	The version of <a href="./files/init-ast.java">ast.java</a> that is included
+	in <a href="./files/p6-init.zip">p6-init.zip</a> is the initial version from P5 
+	along with the changes described in <a href="#codeChanges">Changes to old code</a> 
+	(aside from the change to the typecheck method for the <code>WriteStmtNode</code>
+	described in item 6).
+</p>
+<p>After the last late day for P5 has passed (i.e., 12:01 am Friday, April 26),
+you start by downloading <a href="./files/p6.zip">p6.zip</a> (link will be live once the deadline has passed). 
+After unzipping it, you will see all the files required for the project.
+Alternatively, if you have already downloaded p6-init.zip, you can just download
+the updated <a href="./files/ast.java">ast.java</a> file (link will be live once the deadline has passed).
+</p>
+
+<p id="Codegen">
+Some useful code-generation methods can be found in the file
+<a href="files/Codegen.java"><code>Codegen.java</code></a>.
+Note that to use the methods and constants defined in that file
+you will need to prefix the names with <code>Codegen.</code>;
+for example, you would write: 
+<code>Codegen.genPop(Codegen.T0)</code> rather than <code>genPop(T0)</code>.
+Also note that a <code>PrintWriter</code> <code>p</code> is declared as a static
+public field in the <code>Codegen</code> class.
+The code-generation methods in <code>Codegen.java</code> all write to <code>PrintWriter</code>
+<code>p</code>, so it is used when the output file is opened in <code>P6.java</code>:
+</p>
+<pre class="indent1">Codegen.p = new PrintWriter(args[1]);</pre>
+<p>and that <code>PrintWriter</code> is closed at the end of the main program:</p>
+<pre class="indent1">Codegen.p.close();</pre>
+
+
+<h3 id="spim">Spim</h3>
+<p>
+The best way to test your MIPS code is using the simulator SPIM (written by
+at-the-time UW-Madison Computer Science Professor 
+<a href="http://en.wikipedia.org/wiki/James_Larus">Jim Larus</a>).
+The class supports two versions of spim:
+</p>
+<ol>
+	<li>A command line program, called <b>spim</b>
+		<br>Accessing spim:
+		<ul>
+			<li>Installed on the lab computers at <code>~cs536-1/public/tools/bin/spim</code></li>
+		</ul>
+	</li>
+	<li>A GUI-driven program, called <b>QtSpim</b>
+		<br>Accessing QtSpim:
+		<ul>
+			<li>Available as a binary package 
+				<a href=https://sourceforge.net/projects/spimsimulator/files/>here</a>
+			</li>
+			<li>Installed on the lab computers <!--at <code>~cs536-1/public/tools/bin/QtSpim</code>-->
+			(you'll need to be physically in a CS Linux lab, in front of the machine for this)
+		    </li>
+
+			<li> An online version of SPIM (we haven't tested it yet) is available at 
+				<a href="https://shawnzhong.github.io/JsSpim/">this url</a>
+			</li>
+		</ul>
+	</li>
+</ol>
+<p>
+Both of these tools use the same backend, but I recommend using QtSpim since it
+is much more of a modern interface. To use spim, it should be enough to be remotely logged in
+to a CS Linux machine and run
+</p>
+<div class="indent1">
+<pre>~cs536-1/public/tools/bin/spim -file <i>mips_code.s</i></pre>
+<p>
+(where <code><em>mips_code.s</em></code> is the name of your source file, 
+i.e., the one containing your MIPS code)
+</p>
+</div>
+<p>
+However, if you want more 
+guidance on using spim, you can check out this (fairly old) 
+<a href="http://www.cs.wisc.edu/~horwitz/spim/spim.pdf">Reference Manual (pdf)</a>. 
+</p>
+
+<p>
+To get the Spim simulator to correctly recognize your <code>main</code> function and 
+to exit the program gracefully, there is one thing you need to do (besides what has been discussed 
+in lecture):
+<p class="indent1">
+When generating the function exit for <code>main</code>, instead of returning 
+using "<code>jr $ra</code>", issue a <code>syscall</code> to exit  by doing:
+</p>
+<pre class="indent2">li $v0, 10
+syscall</pre>
+<p class="indent1">
+(Note that this means that a program that contains a function which calls 
+<code>main</code> won't work correctly, which will be ok for the purposes of this project.)
+</p>
+
+
+<p>
+Here is a link to an example <a href="./hello.base">base program</a> and
+the corresponding <a href="./hello.s">MIPS code</a>.
+</p>
+
+
+<h3 id="codeChanges">Changes to old code</h3>
+
+<h4>The following changes have been made since P5, which we recommend you look at before implementing the assignment:</h4>
+<ol>
+	<li><p>The main program (<code>P6.java</code>) has been updated so that, 
+		if there are no errors, the code generator is called after the type checker. 
+		Note that the main program no longer calls the unparser,
+		nor does it report that the program was parsed successfully.</p>
+	</li>
+	<li><p>Added to the name analyzer: a check whether the program contains a function named <code>main</code>.
+		If there is no such function, the error message: "No main function" is printed.
+		This is in the <code>nameAnalysis()</code> method of <code>ProgramNode</code>. 
+		See also the added <code>isMain()</code> method in <code>IdNode</code>, as it is likely
+		to be useful during code generation.
+	</p></li>
+	<li><p>A new "<code>offset</code>" field has been added to the <code>Sym</code> class.
+		The name analyzer has also been changed to compute offsets for each function's parameters and 
+		local variables (i.e., where in the function's Activation Record they will be 
+		stored at runtime) and to fill in the new offset field.
+		These changes can be found in the <code>nameAnalysis()</code> methods in
+		<code>VarDeclNode</code>, <code>FctnDeclNode</code>, <code>FormalDeclNode</code>.
+	</p></li>
+  	<li><p>The name analyzer has been modified to compute and save the total size of the
+       local variables declared in each function (e.g., in a new field of the
+       function name's symbol-table entry).
+       This will be useful when you do code generation for function
+       entry (to set the SP correctly).
+  	</p></li>
+  	<li><p>A method has been written to compute the total size of the formal
+       parameters declared in a function.  This will also be useful for code generation for
+       function entry.
+  	</p></li>
+  	<li><p>The definition of class <code>WriteStmtNode</code> has been changed to include a (private)
+       field to hold the type of the expression being written, and the
+       typecheck method for the <code>WriteStmtNode</code> has been updated to fill in this field.
+       This will be useful for code generation for the <em>write</em> statement
+       (since you will need to generate different code depending on
+       the type of the expression being output).
+  	</p></li>
+	<li><p>The name analysis has been modified so that the code generator can determine if an
+		Id is local or global. You can use <code>sym.isGlobal()</code> to check if a variable is 
+		global or not.
+	</p></li>
+</ol>
+
+<h3 id="codeGeneration">Code generation</h3>
+<p>Your main focus for this assignment is to implement code generation for each of the following features:</p>
+<ul>
+	<li>global variable declarations, function entry, and function exit 
+		(write a test program that just declares some global variables
+		and a main function that does nothing)
+	</li>
+	<li><code>integer</code> and <code>logical</code> literals (just push the value onto the stack), 
+		string literals, and <code>WriteStmtNode</code>
+	</li>
+	<li><code>IdNode</code> (code that pushes the value of the id onto the stack,
+		and code that pushes the address of the id onto the stack) and 
+		assignments of the form <code>id=literal</code> and <code>id=id</code> 
+		(test by assigning then writing)
+	</li>
+	<li>expressions other than calls</li>
+	<li>statements other than calls and returns</li>
+	<li>call statements and expressions, return statements (to implement a function 
+		call, you will need a third code-generation method for the <code>IdNode</code> 
+		class: one that is called only for a function name and that generates
+		a jump-and-link instruction)
+	</li>
+</ul>
+
+<h3 id="baseSemantics">Non-obvious semantic issues</h3>
+<ol>
+	<li><p>All parameters should be passed by value.
+	</p></li>
+	<li><p>The <em>and</em> and <em>or</em> operators (<code>&amp;</code> and <code>|</code>) 
+		are <em>short circuited</em>, just as they are in Java.  
+		That means that their right operands are only evaluated if necessary (for all of 
+		the other binary operators, both operands are always evaluated).  
+		If the left operand of "<code>&amp;</code>" evaluates to <em>False</em>, then the right 
+		operand is not evaluated (and the value of the whole expression is <em>False</em>);
+		similarly, if the left operand of "<code>|</code>" evaluates to <em>True</em>, then the 
+		right operand is not evaluated (and the value of the whole expression is <em>True</em>).
+	</p></li>
+	<li><p>In base (as in C++ and Java), two string literals are considered equal if they 
+		contain the same sequence of characters.
+		So, for example, the first two of the following expressions should evaluate to 
+		<em>False</em> and the last two should evaluate to <em>True</em>:</p>
+<pre class="indent1">"a" == "abc"
+"a" == "A"
+"a" == "a"
+"abc" == "abc"
+</pre>
+	</li>
+	<li><p>Logical values should be output as 1 for <em>True</em> and 0 for <em>False</em> 
+		(and that is probably how you should represent them internally as well).
+	</p></li>
+	<li><p>Logical values should also be input using 1 for <em>True</em> and 0 for <em>False</em>.
+	</p></li>
+</ol>
+
+
+<h3 id="suggestions">Suggestions for how to work on this assignment</h3>
+<ol>
+	<li><p>Locate all the changes made that were mentioned in <a href="#codeChanges">Changes to old code</a>
+		and think about why they were added and what you will need them for.
+	</p></li>
+	<li><p>Implement the code generation methods in a similar way as you did with the name analysis and type check methods,
+		such as top-down from the root <code>ProgramNode</code>.
+	</p></li>
+	<li><p>Test your implementation after each change. Instead of testing your entire implementation at once,
+		it is helpful to implement one feature at a time and test your work by augmenting your <code>test.base</code>
+		or by writing a base program that includes the new feature you want to test. 
+		(Note that you are not submitting any test files for this assignment, but you should write your tests as 
+		if you did have to submit one &mdash; it will likely make things a lot easier.)
+	</p></li>    
+</ol>
+
+<h2 id="Handin">Handing in</h2>
+<p> 
+	Please read the following handing in instructions carefully.</p>
+	<p>Turn in the following file to the appropriate assignment in <a href="https://www.gradescope.com/">Gradescope</a>
+		 
+		 (note: this should be the only file changed/needed to run with the <a href="#starting">provided materials</a>):</p>
+	<ul>
+		 <li><code>ast.java</code></li>
+	</ul>
+	<p>
+	<b>Please ensure that you do not turn in any sub-directories or put your Java files in any packages.</b>
+	</p>
+	<p>
+	<b>If you are working in a pair</b>, make sure both partners are indicated when submitting to Gradescope. 
+	</p>
+  
+  <h2 id="Grading">Grading criteria</h2>
+  <p>
+  General information on <a href="../../asn.html#grading_criteria">program grading criteria</a> can be found
+  on the <a href="../../asn.html">Assignments</a> page.
+  </p>
+  <p>
+  For more advice on Java programming style, see these
+  <a href="https://www.cs.wisc.edu/~cs302/resources/guides/style.html">style</a> and
+  <a href="https://www.cs.wisc.edu/~cs302/resources/guides/commenting.html">commenting</a>
+  standards (which are essentially identical to the standards used in CS200 / CS300 / CS400).
+  </p>
+  <hr>
+  Last Updated: 4/23/2024&nbsp;&nbsp;&nbsp;&nbsp; 
+  &copy; 2024 Beck Hasti
+</body>
+
+</html>
