@@ -1,0 +1,60 @@
+tuple Point {
+    integer x.
+    integer y.
+}.
+
+tuple Line {
+    tuple Point point.
+}.
+
+tuple Plane {
+    tuple Line line.
+}.
+
+tuple P {
+    tuple Point P.
+}.
+
+integer f{logical a, integer b} [
+    integer x.
+    integer y.
+    logical z.
+    tuple Plane plane.
+    tuple Line line.
+    tuple Point point.
+    x<integer> = (y<integer> + 2).
+    x<integer> = f<logical,integer->integer>().
+    if (x<integer> == 2) [
+        y<integer> = 4.
+        z<logical> = True.
+    ]
+    (((plane<Plane>):line<Line>):point<Point>):x<integer> = 0.
+    return x<integer>.
+]
+
+integer outsideX.
+logical g{} [
+    tuple Point p.
+    if outsideX<integer> [
+        outsideX<integer>++.
+    ]
+    else [
+        outsideX<integer>--.
+    ]
+    while ((p<Point>):x<integer> > 0) [
+        (p<Point>):x<integer>--.
+    ]
+    return True.
+]
+
+void h{logical x} [
+    logical h.
+    if x<logical> [
+        integer x.
+        read >> x<integer>.
+    ]
+    else [
+        read >> x<logical>.
+    ]
+]
+

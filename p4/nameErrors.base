@@ -1,0 +1,64 @@
+tuple Point {
+    integer x.
+    integer y.
+}.
+
+integer y{} [
+    !! next line ok
+    tuple Point p.
+    !! next line not ok
+    tuple Line l.
+    !! next line ok
+    p:y = 1.
+    !! next line not ok
+    p:z = 0.
+]
+
+void g{} [
+    integer x.
+    !! below should throw two errors : _first_ bad decl, _then_ multiply 
+    !! declared
+    void x.
+]
+
+tuple x {
+    integer z.
+    logical z.
+}.
+void h{} [
+    integer a.
+    logical b.
+    tuple Point p.
+    p:x = a.
+    b = a == 3.
+    !! expect undecl var use error below
+    c = a.
+    f(a + p:y*2, b).
+    h().
+]
+
+!! a valid tuple decl, no errors expected.
+tuple validTupleDef {
+    integer field1.
+    logical field2. 
+}.
+
+
+void func2{integer paramOne} [
+    !! expect below error
+    logical paramOne.
+    integer a.
+    logical b.
+    logical c.
+    integer d.
+    tuple validTupleDef validTuple.
+    !! below line dne. expect error
+    tuple invalidTupleDef invalidTuple.
+    a = validTuple:field1.
+    b = validTuple:field2. 
+    !!above lines should be ok, next line should give bad tuple access rhs
+    c = validTuple:field3. 
+    !! next line should give bad tuple access lhs.
+    a = d:field4.
+]
+

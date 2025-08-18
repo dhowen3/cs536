@@ -1,0 +1,60 @@
+tuple Point {
+    integer x. 
+    integer y.
+}.
+
+
+tuple Line {
+    tuple Point point.
+}.
+
+tuple Plane { 
+    tuple Line line.
+}.
+
+
+tuple P {
+    tuple Point P.
+}.
+
+integer f{logical a, integer b} [
+    integer x.
+    integer y.
+    logical z.
+    tuple Plane plane.
+    tuple Line line.
+    tuple Point point.
+    x = y + 2.
+    x = f(). !! incorrect args but not checked in name-analysis
+    if x == 2 [
+        y = 4.
+        z = True.
+    ]
+    plane:line:point:x = 0.
+    return x.
+]
+
+integer outsideX.
+
+logical g{} [
+    tuple Point p.
+    if outsideX [
+        outsideX++.
+    ] else [
+        outsideX--.
+    ]
+    while p:x > 0 [
+        p:x--.
+    ]
+    return True.
+]
+
+void h{logical x} [
+    logical h.
+    if x [
+        integer x.
+        read >> x.
+    ] else [
+        read >> x.
+    ]
+]
