@@ -1,0 +1,49 @@
+void voidFunc<integer->void>{integer x<integer>} [
+    write << (2 + 2).
+]
+
+integer intFunc<->integer>{} [
+    integer y<integer>.
+    voidFunc<integer->void>(2).
+    y<integer> = 5.
+    return y<integer>.
+]
+
+tuple arbitraryTuple<tuple> {
+    integer x<integer>.
+    logical y<logical>.
+}.
+
+logical logicalFunc<->logical>{} [
+    tuple arbitraryTuple t<arbitraryTuple>.
+    (t<arbitraryTuple>):x<integer> = intFunc<->integer>().
+    (t<arbitraryTuple>):y<logical> = True.
+    return (True & (t<arbitraryTuple>):y<logical>).
+]
+
+integer main<->integer>{} [
+    tuple arbitraryTuple t<arbitraryTuple>.
+    integer x<integer>.
+    integer z<integer>.
+    logical y<logical>.
+    logical w<logical>.
+    x<integer> = 7.
+    x<integer>++.
+    while (x<integer> > 0) [
+        x<integer>--.
+        w<logical> = (~y<logical>).
+        y<logical> = (y<logical> | w<logical>).
+        z<integer> = (-x<integer>).
+        z<integer> = (z<integer> + x<integer>).
+        if ((x<integer> / 2) == 0) [
+            voidFunc<integer->void>((100 - 4)).
+            read >> x<integer>.
+        ]
+        else [
+            read >> y<logical>.
+            write << (t<arbitraryTuple>):x<integer>.
+        ]
+    ]
+    return (x<integer> - 5).
+]
+

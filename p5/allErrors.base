@@ -1,0 +1,95 @@
+!! tests for errors 1 through 12
+
+
+!! expect err 0
+integer func0a{} [
+    return 2.
+]
+void func0{} [
+    write << func1a. 
+]
+
+!! expect err 1
+tuple Tuple1a [
+    integer x.
+]
+
+logical func1{} [
+    write << Tuple1a. 
+    return True.
+]
+
+!! expect err 2
+void func2{} [
+    Tuple1a t. 
+    write << t.
+]
+
+!! expect err 3
+void func3a{} [
+    integer x.
+    x = 2 + 2.
+]
+
+void func3{} [
+    write << func4a().
+]
+
+!! expect err 4
+void func4{} [
+    read >> func3.
+]
+
+!! expect err 5
+void func5{} [
+    read >> Tuple1a.
+]
+
+!! expect err 6
+void func6{} [
+    Tuple1a t.
+    read >> t.
+]
+
+!! expect err 7
+void func7{} [
+    integer x.
+    x().
+]
+
+!! expect err 8
+void func8{} [
+    integer x.
+    func7(x).
+]
+
+!! expect err 9
+logical func9a{integer x} [
+    return True.
+]
+
+void func9{} [
+    logical x.
+    logical y.
+    x = func9(y).
+]
+
+!! expect err 10
+integer func10{} [
+    integer x.
+    x = 2 + 2.
+]
+
+!! expect err 11
+void func11{} [
+    integer x.
+    x = 2 + 2.
+    return x.
+]
+
+!! expect err 12
+integer func12{} [
+    logical x.
+    x = True.
+    return x.
+]

@@ -1,0 +1,32 @@
+java -cp ./deps:. P5 typeErrors.base typeErrors.out
+program parsed correctly
+12:14 ****ERROR**** Write attempt of function name
+21:14 ****ERROR**** Write attempt of tuple name
+28:14 ****ERROR**** Write attempt of tuple variable
+38:14 ****ERROR**** Write attempt of void
+45:13 ****ERROR**** Read attempt of function name
+54:13 ****ERROR**** Read attempt of tuple name
+60:13 ****ERROR**** Read attempt of tuple variable
+67:5 ****ERROR**** Call attempt on non-function
+73:5 ****ERROR**** Function call with wrong # of args
+84:12 ****ERROR**** Actual type does not match formal type
+0:0 ****ERROR**** Return value missing
+97:12 ****ERROR**** Return with value in void function
+104:12 ****ERROR**** Return value wrong type
+109:12 ****ERROR**** Arithmetic operator used with non-integer operand
+114:12 ****ERROR**** Relational operator used with non-integer operand
+119:19 ****ERROR**** Logical operator used with non-logical operand
+125:8 ****ERROR**** Non-logical expression used in if condition
+134:11 ****ERROR**** Non-logical expression used in while condition
+149:12 ****ERROR**** Mismatched type
+160:160 ****ERROR**** Equality operator used with void function calls
+174:174 ****ERROR**** Equality operator used with function names
+188:188 ****ERROR**** Equality operator used with tuple names
+196:196 ****ERROR**** Equality operator used with tuple variables
+206:15 ****ERROR**** Assignment to function name
+215:16 ****ERROR**** Assignment to tuple name
+222:9 ****ERROR**** Assignment to tuple variable
+one type-check, please
+java -cp ./deps:. P5 test.base test.out
+file test.base not found
+make: *** [Makefile:59: test] Error 255

@@ -1,0 +1,62 @@
+java -cp ./deps:. P5 typeErrors.base typeErrors.out
+program parsed correctly
+12:11 ****ERROR**** Arithmetic operator used with non-integer operand
+12:15 ****ERROR**** Arithmetic operator used with non-integer operand
+13:11 ****ERROR**** Mismatched type
+14:11 ****ERROR**** Relational operator used with non-integer operand
+14:15 ****ERROR**** Relational operator used with non-integer operand
+15:11 ****ERROR**** Equality operator used with function names
+18:5 ****ERROR**** Call attempt on non-function
+19:5 ****ERROR**** Function call with wrong # of args
+20:5 ****ERROR**** Function call with wrong # of args
+21:12 ****ERROR**** Actual type does not match formal type
+22:7 ****ERROR**** Actual type does not match formal type
+22:12 ****ERROR**** Actual type does not match formal type
+23:5 ****ERROR**** Call attempt on non-function
+26:5 ****ERROR**** Mismatched type
+27:5 ****ERROR**** Assignment to tuple variable
+28:13 ****ERROR**** Read attempt of tuple name
+29:16 ****ERROR**** Logical operator used with non-logical operand
+30:11 ****ERROR**** Logical operator used with non-logical operand
+30:17 ****ERROR**** Logical operator used with non-logical operand
+33:12 ****ERROR**** Return with value in void function
+36:19 ****ERROR**** Arithmetic operator used with non-integer operand
+37:17 ****ERROR**** Arithmetic operator used with non-integer operand
+38:5 ****ERROR**** Mismatched type
+41:18 ****ERROR**** Arithmetic operator used with non-integer operand
+41:27 ****ERROR**** Relational operator used with non-integer operand
+41:33 ****ERROR**** Relational operator used with non-integer operand
+58:14 ****ERROR**** Write attempt of function name
+67:14 ****ERROR**** Write attempt of tuple name
+74:14 ****ERROR**** Write attempt of tuple variable
+84:14 ****ERROR**** Write attempt of void
+91:13 ****ERROR**** Read attempt of function name
+100:13 ****ERROR**** Read attempt of tuple name
+106:13 ****ERROR**** Read attempt of tuple variable
+113:5 ****ERROR**** Call attempt on non-function
+119:5 ****ERROR**** Function call with wrong # of args
+130:19 ****ERROR**** Actual type does not match formal type
+130:21 ****ERROR**** Actual type does not match formal type
+0:0 ****ERROR**** Return value missing
+143:12 ****ERROR**** Return with value in void function
+150:12 ****ERROR**** Return value wrong type
+155:12 ****ERROR**** Arithmetic operator used with non-integer operand
+155:12 ****ERROR**** Return value wrong type
+160:12 ****ERROR**** Relational operator used with non-integer operand
+160:12 ****ERROR**** Return value wrong type
+165:19 ****ERROR**** Logical operator used with non-logical operand
+165:12 ****ERROR**** Return value wrong type
+171:8 ****ERROR**** Non-logical expression used in if condition
+180:11 ****ERROR**** Non-logical expression used in while condition
+195:12 ****ERROR**** Mismatched type
+195:12 ****ERROR**** Return value wrong type
+206:12 ****ERROR**** Equality operator used with void function calls
+206:12 ****ERROR**** Return value wrong type
+220:9 ****ERROR**** Equality operator used with function names
+234:9 ****ERROR**** Equality operator used with tuple names
+242:9 ****ERROR**** Equality operator used with tuple variables
+252:5 ****ERROR**** Assignment to function name
+261:5 ****ERROR**** Mismatched type
+268:5 ****ERROR**** Mismatched type
+java -cp ./deps:. P5 test.base test.out
+program parsed correctly

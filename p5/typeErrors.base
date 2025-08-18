@@ -1,0 +1,269 @@
+logical bbb.
+tuple R { integer a. }.
+tuple R q.
+
+void f{integer p1, logical p2} [
+]
+
+void main{} [
+    integer aaa.
+
+    $ some errors involving illegal operations on functions
+    aaa = f + f.
+    bbb = f == 3.
+    bbb = f > main.
+    bbb = f == f.
+
+    $ some errors involving bad function calls 
+    aaa().
+    f().
+    f(5).
+    f(aaa, aaa).
+    f(q, q:a).
+    R().
+
+    $ some errors involving tuples 
+    q = 5.
+    q = q.
+    read >> R.
+    q = True | 3.
+    bbb = R & q:a.
+
+    $ error involving return
+    return 10.
+
+    $ other type errors 
+    aaa = aaa + (~False).
+    aaa = aaa + "foo".
+    bbb = aaa.
+
+    $ don't give too many or too few error messages here 
+    bbb = (aaa + True) & (bbb < True).
+]
+
+!! above tests cascading.
+!! below is individual testing
+
+!! note : 
+!! errors are referred by numbers throughout.
+!! mapping int -> msg can be found @ bottom
+!! of ast.java in TypeErrMsgs class
+
+!! expect err 0
+integer func0a{} [
+    return 2.
+]
+
+void func0{} [
+    write << func0a. 
+]
+
+!! expect err 1
+tuple Tuple1a {
+    integer x.
+}.
+
+logical func1{} [
+    write << Tuple1a. 
+    return True.
+]
+
+!! expect err 2
+void func2{} [
+    tuple Tuple1a t. 
+    write << t.
+]
+
+!! expect err 3
+void func3a{} [
+    integer x.
+    x = 2 + 2.
+]
+
+void func3{} [
+    write << func3a().
+]
+
+!! expect err 4
+void func4a{} []
+
+void func4{} [
+    read >> func4a.
+]
+
+!! expect err 5
+tuple Tuple5 {
+    integer x.
+}.
+
+void func5{} [
+    read >> Tuple5.
+]
+
+!! expect err 6
+void func6{} [
+    tuple Tuple5 t.
+    read >> t.
+]
+
+
+!! expect err 7
+void func7{} [
+    integer x.
+    x().
+]
+
+!! expect err 8
+void func8{} [
+    integer x.
+    func7(x).
+]
+
+!! expect err 9
+logical func9a{integer x, logical y} [
+    return True.
+]
+
+logical func9{} [
+    logical x.
+    integer y.
+    return func9a(x,y).
+]
+
+!! expect err 10
+integer func10{} [
+    integer x.
+    x = 2 + 2.
+]
+
+!! expect err 11
+void func11{} [
+    integer x.
+    x = 2 + 2.
+    return x.
+]
+
+!! expect err 12
+integer func12{} [
+    logical x.
+    x = True.
+    return x.
+]
+
+!! expect err 13
+logical func13{} [
+    return True + 1.
+]
+
+!! expect err 14
+logical func14{} [
+    return True > 1.
+]
+
+!! expect err 15
+logical func15{} [
+    return True & 1. 
+]
+
+!! expect err 16
+logical func16{} [
+    integer y.
+    if 4 [
+        y = 2 + 2.
+    ]
+    return True.
+]
+
+!! expect err 17
+logical func17{} [
+    integer y.
+    while 4 [
+        y = 2 + 2.
+    ]
+    return True.
+]
+
+!! expect err 18
+void func18a{} [
+]
+
+integer func18b{} [
+    return 4.
+]
+
+logical func18{} [
+    return func18a() == func18b().
+]
+
+!! expect err 19
+void func19a{} [
+]
+
+void func19b{} [
+]
+
+logical func19{} [
+    return func19a() == func19b().
+]
+
+!! expect err 20
+logical func20a{} [
+    return True.
+]
+
+logical func20b{} [
+    return True.
+]
+
+void func20{} [
+    logical a.
+    a = func20a ~= func20b.
+]
+
+!! expect err 21
+tuple Tuple21a {
+    integer x.
+}.
+
+tuple Tuple21b {
+    integer x.
+}.
+
+void func21{} [
+    logical a.
+    a = Tuple21a == Tuple21b.
+]
+
+!! expect err 22
+void func22{} [
+    tuple Tuple21a t_a.
+    tuple Tuple21b t_b.
+    logical a.
+    a = t_a == t_b. 
+]
+
+!! expect err 23
+integer func23a{} [
+    return 2.
+]
+
+void func23{} [
+    integer x.
+    func23a = x.
+]
+
+!! expect err 24
+tuple Tuple24a {
+    integer x.
+}.
+
+logical func24{} [
+    Tuple24a = Tuple21a.
+    return True.
+]
+
+!! expect err 25
+void func25{} [
+    tuple Tuple24a t.
+    t = t.
+]

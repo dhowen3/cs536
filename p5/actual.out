@@ -1,0 +1,51 @@
+java -cp ./deps:. P5 typeErrors.base typeErrors.out
+program parsed correctly
+12:14 ****ERROR**** Write attempt of function name
+21:14 ****ERROR**** Write attempt of tuple name
+28:14 ****ERROR**** Write attempt of tuple variable
+38:14 ****ERROR**** Write attempt of void
+45:13 ****ERROR**** Read attempt of function name
+54:13 ****ERROR**** Read attempt of tuple name
+60:13 ****ERROR**** Read attempt of tuple variable
+67:5 ****ERROR**** Call attempt on non-function
+73:5 ****ERROR**** Function call with wrong # of args
+84:12 ****ERROR**** Actual type does not match formal type
+0:0 ****ERROR**** Return value missing
+97:12 ****ERROR**** Return with value in void function
+104:12 ****ERROR**** Return value wrong type
+109:12 ****ERROR**** Arithmetic operator used with non-integer operand
+114:12 ****ERROR**** Relational operator used with non-integer operand
+119:19 ****ERROR**** Logical operator used with non-logical operand
+125:8 ****ERROR**** Non-logical expression used in if condition
+134:11 ****ERROR**** Non-logical expression used in while condition
+149:12 ****ERROR**** Mismatched type
+160:160 ****ERROR**** Equality operator used with void function calls
+174:174 ****ERROR**** Equality operator used with function names
+188:188 ****ERROR**** Equality operator used with tuple names
+196:196 ****ERROR**** Equality operator used with tuple variables
+206:15 ****ERROR**** Assignment to function name
+215:16 ****ERROR**** Assignment to tuple name
+222:9 ****ERROR**** Assignment to tuple variable
+one type-check, please
+java -cp ./deps:. P5 test.base test.out
+program parsed correctly
+12:15 ****ERROR**** Arithmetic operator used with non-integer operand
+13:11 ****ERROR**** Mismatched type
+14:11 ****ERROR**** Relational operator used with non-integer operand
+15:15 ****ERROR**** Equality operator used with void function calls
+18:5 ****ERROR**** Call attempt on non-function
+19:5 ****ERROR**** Function call with wrong # of args
+20:5 ****ERROR**** Function call with wrong # of args
+21:5 ****ERROR**** Actual type does not match formal type
+Exception in thread "main" java.lang.NullPointerException
+	at ExpListNode.getType(ast.java:297)
+	at CallExpNode.getType(ast.java:1795)
+	at CallStmtNode.getType(ast.java:1356)
+	at StmtListNode.getType(ast.java:246)
+	at FctnBodyNode.getType(ast.java:399)
+	at FctnDeclNode.getType(ast.java:561)
+	at DeclListNode.getType(ast.java:206)
+	at ProgramNode.getType(ast.java:132)
+	at ProgramNode.passesTypeCheck(ast.java:138)
+	at P5.main(P5.java:59)
+make: *** [Makefile:59: test] Error 1

@@ -1,0 +1,47 @@
+void voidFunc{integer x} [
+    write << 2 + 2.
+]
+
+integer intFunc{} [
+    integer y.
+    voidFunc(2).
+    y = 5.
+    return y.
+]
+
+tuple arbitraryTuple {
+    integer x.
+    logical y.
+}.
+
+logical logicalFunc{} [
+    tuple arbitraryTuple t.
+    t:x = intFunc().
+    t:y = True.
+    return True & t:y.
+]
+
+integer main{} [
+    tuple arbitraryTuple t.
+    integer x.
+    integer z.
+    logical y.
+    logical w.
+    x = 7.
+    x++.
+    while x > 0 [
+        x--.
+        w = ~y.
+        y = y | w.
+        z = -x.
+        z = z + x.
+        if x / 2 == 0 [
+            voidFunc(100 - 4).
+            read >> x.
+        ] else [
+            read >> y.
+            write << t:x.
+        ]
+    ]
+    return x - 5.
+]
