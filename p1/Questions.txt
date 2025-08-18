@@ -1,0 +1,24 @@
+Question 1:
+Each scope in your SymTable is a HashMap. 
+Java also has a TreeMap implementation of the Map interface. 
+The HashMap is implemented using a hashtable, while the TreeMap is implemented using a red-black tree. 
+Why is the HashMap preferable in this situation? 
+When would a TreeMap be preferable to a HashMap?
+
+Answer 1:
+The HashMap is preferable in this situation because it guarantees fast (O(1)) put() & get() operations.
+The TreeMap would be desirable if one was in a situation where it was required to access or place keys
+to values under some Partial Order, i.e. in a sorted fashion.
+But the cost of switching to its O(log(n)) guarantees is not acceptable when these operations are not relevant.
+In this context one does not care about the order of the String keys in the table, just that they can be operated on quickly. 
+
+Question 2:
+Then implementing the List in your SymTable, you had a choice between an ArrayList and a LinkedList. 
+Which implementation did you choose? 
+Why is the implementation you chose preferable to the alternative?
+
+Answer 2:
+I chose an ArrayList at first, but for my final implementation I used a LinkedList. 
+A LinkedList is preferable because the program only adds to the front of the list (like with a stack data structure). 
+With a LinkedList, this is O(1) time (simply create new node, update head ptrs). 
+Although an ArrayList has some optimizations, adding to the front of an array is in theory O(n) time (have to shift all existing elements "right" by one index).
