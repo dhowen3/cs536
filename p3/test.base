@@ -1,0 +1,9 @@
+logical a.
+logical b.
+tuple x {integer y.}. 
+!!y:x = x21++
+integer functionOne {} []
+integer functionTwo {} [read >> x.]
+void functionThree {} [write << x.]
+void functionFour {} [integer x. logical y. x = x - 5. y = ~y.]
+!!if b == -1 [ x = 4+3*5-y. while c [ y = y*2+x. ] ] else [ x = 0. ]]

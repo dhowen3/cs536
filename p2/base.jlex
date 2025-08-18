@@ -1,0 +1,448 @@
+import java_cup.runtime.*; // defines the Symbol class
+
+// The generated scanner will return a Symbol for each token that it finds.
+// A Symbol contains an Object field named value; that field will be of type
+// TokenVal, defined below.
+// A TokenVal object contains the line number on which the token occurs as well as the number of the character on that line that starts the token.
+// Some tokens (literals and IDs) also include the value of the token.
+  
+class TokenVal {
+    // fields
+    int lineNum;
+    int charNum;
+    
+    // constructor
+    TokenVal(int lineNum, int charNum) {
+        this.lineNum = lineNum;
+        this.charNum = charNum;
+    }
+}
+  
+class IntLitTokenVal extends TokenVal {
+    // new field: the value of the integer literal
+    int intVal;
+    
+    // constructor
+    IntLitTokenVal(int lineNum, int charNum, int intVal) {
+        super(lineNum, charNum);
+        this.intVal = intVal;
+    }
+}
+  
+class IdTokenVal extends TokenVal {
+    // new field: the value of the identifier
+    String idVal;
+    
+    // constructor
+    IdTokenVal(int lineNum, int charNum, String idVal) {
+        super(lineNum, charNum);
+        this.idVal = idVal;
+    }
+}
+  
+class StrLitTokenVal extends TokenVal {
+    // new field: the value of the string literal
+    String strVal;
+    
+    // constructor
+    StrLitTokenVal(int lineNum, int charNum, String strVal) {
+        super(lineNum, charNum);
+        this.strVal = strVal;
+    }
+}
+  
+// The following class is used to keep track of the character number at 
+// which the current token starts on its line.
+class CharNum {
+    static int num = 1;
+}
+%%
+
+ASSIGN=       "="
+NEWLINE=      \n
+
+DIGIT=        [0-9]
+WHITESPACE=   [\040\t]
+PLUSPLUS=     "++"
+DIVIDE=       "/"
+EQUALS=       "=="
+LSQBRACKET=   "["
+GREATER=      ">"
+LPAREN=       "("
+INTEGER=      "integer"
+LESS=         "<"
+MINUS=        "-"
+WRITE=        "write"
+INPUTOP=      ">>"
+RPAREN=       ")"
+NOT=          "~"
+COLON=        ":"
+AND=          "&"
+TUPLE=        "tuple"
+OR=           "|"
+LOGICAL=      "logical"
+COMMA=        ","
+PLUS=         "+"
+LESSEQ=       "<="
+ASSIGN=       "="
+
+IF=           "if"
+DOT=          "."
+MINUSMINUS=   "--"
+RETURN=       "return"
+TRUE=         "True"
+RSQBRACKET=   "]"
+LCURLY=       "{"
+VOID=         "void"
+RCURLY=       "}"
+TIMES=        "*"
+ELSE=         "else"
+READ=         "read"
+NOTEQUALS=    "~="
+WHILE=        "while"
+GREATEREQ=    ">="
+FALSE=        "false"
+OUTPUTOP=     "<<"
+
+ID=           [a-zA-Z_][a-zA-Z0-9_]*
+BAD_ESC_CHAR= [\\][^(\\|n|s|t|\"|')]
+OK_ESC_CHAR=  \\[nst\"\'\\]
+COMMENT=      ["!!"$].*
+VERYBAD_STR=  [\"][^\"\n]*{BAD_ESC_CHAR}([^\"\n]|{OK_ESC_CHAR})*
+UNTERM_STR=   [\"]([^\"\n]|{OK_ESC_CHAR})*
+BAD_ESC_STR=  [\"][^\"\n]*{BAD_ESC_CHAR}.*
+GOOD_STR=     [\"][^\"\n]*[\"]
+
+UNMATCHED=    .
+
+%implements java_cup.runtime.Scanner
+%function next_token
+%type java_cup.runtime.Symbol
+
+%eofval{
+return new Symbol(sym.EOF);
+%eofval}
+
+%line
+
+%%
+
+
+{DIGIT}+  {
+            String digitStr = yytext();
+            try {
+                int val = Integer.parseInt(digitStr);
+                Symbol S = new Symbol(sym.INTLITERAL,
+                        new IntLitTokenVal(yyline+1, CharNum.num, val));
+                CharNum.num += digitStr.length();
+                return S;
+            } catch (NumberFormatException NFE) {
+                ErrMsg.warn(yyline+1, CharNum.num,
+                        "integer literal too large - using max value");
+                Symbol S = new Symbol(sym.INTLITERAL,
+                        new IntLitTokenVal(yyline+1, CharNum.num, Integer.MAX_VALUE));
+                CharNum.num += digitStr.length();
+                return S;
+
+            }
+}
+
+{NEWLINE}        { CharNum.num = 1; }
+
+{WHITESPACE}+  { CharNum.num += yytext().length(); }
+
+{ASSIGN}       { Symbol S = new Symbol(sym.ASSIGN, new TokenVal(yyline+1, CharNum.num));
+            CharNum.num++;
+            return S;
+          }
+        
+{PLUSPLUS}  {
+
+                Symbol S = new Symbol(sym.PLUSPLUS, new TokenVal(yyline+1, CharNum.num));
+                CharNum.num = CharNum.num + 2;
+                return S;
+            }
+
+{DIVIDE}    {
+                Symbol S = new Symbol(sym.DIVIDE, new TokenVal(yyline+1, CharNum.num));
+                CharNum.num++;
+                return S;
+            }
+
+{EQUALS}    {
+
+                Symbol S = new Symbol(sym.EQUALS, new TokenVal(yyline+1, CharNum.num));
+                CharNum.num = CharNum.num + 2;
+                return S;
+            }
+
+{LSQBRACKET} {
+
+                Symbol S = new Symbol(sym.LSQBRACKET, new TokenVal(yyline+1, CharNum.num));
+                CharNum.num++;
+                return S;
+            }
+
+{GREATER}     {
+
+                Symbol S = new Symbol(sym.GREATER, new TokenVal(yyline+1, CharNum.num));
+                CharNum.num++;
+                return S;
+            }
+
+{LPAREN}     {
+
+                Symbol S = new Symbol(sym.LPAREN, new TokenVal(yyline+1, CharNum.num));
+                CharNum.num++;
+                return S;
+            }
+
+{INTEGER}     {
+
+                Symbol S = new Symbol(sym.INTEGER, new TokenVal(yyline+1, CharNum.num));
+                CharNum.num = CharNum.num + 7;
+                return S;
+            }
+
+{LESS}     {
+
+                Symbol S = new Symbol(sym.LESS, new TokenVal(yyline+1, CharNum.num));
+                CharNum.num++;
+                return S;
+            }
+
+{MINUS}     {
+
+                Symbol S = new Symbol(sym.MINUS, new TokenVal(yyline+1, CharNum.num));
+                CharNum.num++;
+                return S;
+            }
+
+{WRITE}     {
+
+                Symbol S = new Symbol(sym.WRITE, new TokenVal(yyline+1, CharNum.num));
+                CharNum.num = CharNum.num + 5;
+                return S;
+            }
+
+{INPUTOP}     {
+
+                Symbol S = new Symbol(sym.INPUTOP, new TokenVal(yyline+1, CharNum.num));
+                CharNum.num = CharNum.num + 2;
+                return S;
+            }
+
+{RPAREN}     {
+
+                Symbol S = new Symbol(sym.RPAREN, new TokenVal(yyline+1, CharNum.num));
+                CharNum.num++;
+                return S;
+            }
+
+{NOT}     {
+
+                Symbol S = new Symbol(sym.NOT, new TokenVal(yyline+1, CharNum.num));
+                CharNum.num++;
+                return S;
+            }
+
+{COLON}     {
+
+                Symbol S = new Symbol(sym.COLON, new TokenVal(yyline+1, CharNum.num));
+                CharNum.num++;
+                return S;
+            }
+
+{AND}     {
+
+                Symbol S = new Symbol(sym.AND, new TokenVal(yyline+1, CharNum.num));
+                CharNum.num++;
+                return S;
+            }
+
+{TUPLE}     {
+
+                Symbol S = new Symbol(sym.TUPLE, new TokenVal(yyline+1, CharNum.num));
+                CharNum.num = CharNum.num + 5;
+                return S;
+            }
+
+{OR}     {
+
+                Symbol S = new Symbol(sym.OR, new TokenVal(yyline+1, CharNum.num));
+                CharNum.num++;
+                return S;
+            }
+
+{LOGICAL}     {
+
+                Symbol S = new Symbol(sym.LOGICAL, new TokenVal(yyline+1, CharNum.num));
+                CharNum.num = CharNum.num + 7;
+                return S;
+            }
+
+{COMMA}     {
+
+                Symbol S = new Symbol(sym.COMMA, new TokenVal(yyline+1, CharNum.num));
+                CharNum.num++;
+                return S;
+            }
+
+{PLUS}     {
+
+                Symbol S = new Symbol(sym.PLUS, new TokenVal(yyline+1, CharNum.num));
+                CharNum.num++;
+                return S;
+            }
+
+{LESSEQ}     {
+
+                Symbol S = new Symbol(sym.LESSEQ, new TokenVal(yyline+1, CharNum.num));
+                CharNum.num = CharNum.num + 2;
+                return S;
+            }
+
+
+
+{IF}              { Symbol S = new Symbol(sym.IF, 
+                            new TokenVal(yyline+1, CharNum.num));
+                    CharNum.num = CharNum.num + 2;
+                    return S;
+                  }
+
+{DOT}             { Symbol S = new Symbol(sym.DOT, 
+                            new TokenVal(yyline+1, CharNum.num));
+                    CharNum.num = CharNum.num + 1;
+                    return S;
+                  }
+
+{MINUSMINUS}      { Symbol S = new Symbol(sym.MINUSMINUS, 
+                            new TokenVal(yyline+1, CharNum.num));
+                    CharNum.num = CharNum.num + 2;
+                    return S;
+                  }
+
+{RETURN}          { Symbol S = new Symbol(sym.RETURN, 
+                            new TokenVal(yyline+1, CharNum.num));
+                    CharNum.num = CharNum.num + 6;
+                    return S;
+                  }
+
+{TRUE}            { Symbol S = new Symbol(sym.TRUE, 
+                            new TokenVal(yyline+1, CharNum.num));
+                    CharNum.num = CharNum.num + 4;
+                    return S;
+                  }
+
+{RSQBRACKET}      { Symbol S = new Symbol(sym.RSQBRACKET, 
+                            new TokenVal(yyline+1, CharNum.num));
+                    CharNum.num = CharNum.num + 1;
+                    return S;
+                  }
+
+{LCURLY}          { Symbol S = new Symbol(sym.LCURLY, 
+                            new TokenVal(yyline+1, CharNum.num));
+                    CharNum.num = CharNum.num + 1;
+                    return S;
+                  }
+
+{VOID}            { Symbol S = new Symbol(sym.VOID, 
+                            new TokenVal(yyline+1, CharNum.num));
+                    CharNum.num = CharNum.num + 4;
+                    return S;
+                  }
+    
+{RCURLY}          { Symbol S = new Symbol(sym.RCURLY, 
+                            new TokenVal(yyline+1, CharNum.num));
+                    CharNum.num = CharNum.num + 1;
+                    return S;
+                  }
+
+{TIMES}           { Symbol S = new Symbol(sym.TIMES, 
+                            new TokenVal(yyline+1, CharNum.num));
+                    CharNum.num = CharNum.num + 1;
+                    return S;
+                  }
+
+{ELSE}            { Symbol S = new Symbol(sym.ELSE, 
+                            new TokenVal(yyline+1, CharNum.num));
+                    CharNum.num = CharNum.num + 4;
+                    return S;
+                  }
+
+{READ}            { Symbol S = new Symbol(sym.READ, 
+                            new TokenVal(yyline+1, CharNum.num));
+                    CharNum.num = CharNum.num + 4;
+                    return S;
+                  }
+
+{NOTEQUALS}       { Symbol S = new Symbol(sym.NOTEQUALS, 
+                            new TokenVal(yyline+1, CharNum.num));
+                    CharNum.num = CharNum.num + 2;
+                    return S;
+                  }
+
+{WHILE}           { Symbol S = new Symbol(sym.WHILE, 
+                            new TokenVal(yyline+1, CharNum.num));
+                    CharNum.num = CharNum.num + 5;
+                    return S;
+                  }
+
+{GREATEREQ}       { Symbol S = new Symbol(sym.GREATEREQ, 
+                            new TokenVal(yyline+1, CharNum.num));
+                    CharNum.num = CharNum.num + 2;
+                    return S;
+                  }
+
+{FALSE}           { Symbol S = new Symbol(sym.FALSE, 
+                            new TokenVal(yyline+1, CharNum.num));
+                    CharNum.num = CharNum.num + 5;
+                    return S;
+                  }
+
+{OUTPUTOP}        { Symbol S = new Symbol(sym.OUTPUTOP, 
+                            new TokenVal(yyline+1, CharNum.num));
+                    CharNum.num = CharNum.num + 2;
+                    return S;
+                  }
+
+
+{ID}              { String idStr = yytext();
+                    IdTokenVal T = new IdTokenVal(yyline + 1, 
+                            CharNum.num, idStr);
+                    Symbol S = new Symbol(sym.ID, T);
+                    CharNum.num = CharNum.num + idStr.length();
+                    return S;
+                  }
+
+{COMMENT}         { String commentText = yytext();
+                    CharNum.num += commentText.length();
+                  }
+
+{VERYBAD_STR}     { ErrMsg.warn(yyline + 1, CharNum.num, 
+                    "unterminated string literal with bad " +
+                    "escaped character ignored");
+                  }
+
+{BAD_ESC_STR}     { ErrMsg.warn(yyline + 1, CharNum.num, 
+                            "string literal with bad escaped " +
+                            "character ignored");
+                  }
+
+{UNTERM_STR}      { ErrMsg.warn(yyline + 1, CharNum.num, 
+                            "unterminated string literal ignored");
+                    CharNum.num += yytext().length();
+                  }
+
+{GOOD_STR}        { String newStr = yytext();
+                    StrLitTokenVal T = new StrLitTokenVal(yyline + 1, 
+                    CharNum.num, newStr); 
+                    Symbol S = new Symbol(sym.STRLITERAL, T);
+                    CharNum.num += newStr.length();
+                    return S;
+                  }
+
+{UNMATCHED}       { ErrMsg.fatal(yyline+1, CharNum.num,
+                            "ignoring illegal character: " + yytext());
+                    CharNum.num++;
+                  }

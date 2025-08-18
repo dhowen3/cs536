@@ -1,0 +1,4 @@
+missing = "unmatched quotes
+"Ending in ecaped quote\"
+"bad escaped \o"
+"good string"

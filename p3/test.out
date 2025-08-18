@@ -1,0 +1,23 @@
+logical a.
+logical b.
+tuple x {
+    integer y.
+}
+integer functionOne {} [
+]
+integer functionTwo {} [
+    read << x.
+
+]
+void functionThree {} [
+    write >> x
+
+]
+void functionFour {} [
+    integer x.
+    logical y.
+x = x -         5.
+
+y = ~.
+
+]

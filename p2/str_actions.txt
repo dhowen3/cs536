@@ -1,0 +1,24 @@
+{GOOD_STR} {
+    String newStr = yytext();
+    StrLitTokenVal T = new StrLitTokenVal(yyline + 1, 
+            CharNum.num, newStr); 
+    Symbol S = new Symbol(sym.STRLITERAL, T);
+    CharNum.num += newStr.length();
+    return S;
+}
+
+{UNTERM_STR} {
+    ErrMsg.warn(yyline + 1, CharNum.num, 
+            "unterminated string literal ignored");
+}
+
+{BAD_ESC_STR} {
+    ErrMsg.warn(yyline + 1, CharNum.num, 
+            "string literal with bad escaped character ignored");
+}
+
+{VERYBAD_STR} {
+    ErrMsg.warn(yyline + 1, CharNum.num, 
+            "unterminated string literal with bad " +
+            "escaped character ignored");
+}

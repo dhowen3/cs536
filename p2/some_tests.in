@@ -1,0 +1,11 @@
+hello
+get !! to the choppa
+"An unterminated string now
+"whereas this is a good string"
+"and \ a str with a bad char"
+"and lastly a strlit with \ a bad escape char and untermed
+56.4
+1000000000000000000000
+exampleID_118 = 22 * x + (4)  $ a complex but ok statement
+"semicolons aren't allowed, should produce error";
+"an unterminated str on last line

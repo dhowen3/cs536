@@ -1,0 +1,11 @@
+read thisId << "a string"
+
+write [22 + (8/64)] = {1999} >> newFile.out
+
+if (x <= 22 & [y > 18]) {
+    return
+}
+
+while logical tuple (x,y) :
+    read x 
+    
